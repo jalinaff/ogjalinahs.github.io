@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OG Jalinas HS | Pro Free Fire Sensitivity, Custom HUD & Headshot Portal</title>
+    
+    <!-- Google Fonts: Orbitron, Rajdhani & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0a0a0c',
+                        surface: '#121217',
+                        surfaceLight: '#1a1a22',
+                        crimson: '#ff1e42',
+                        crimsonDark: '#c91230',
+                        amberGold: '#ffb800',
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0a0c;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Tactical Grid & Glow Effects */
+        .bg-cyber-grid {
+            background-size: 44px 44px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 30, 66, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 30, 66, 0.06) 1px, transparent 1px);
+        }
+
+        .glass-card {
+            background: rgba(18, 18, 23, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+        }
+
+        .glass-card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card-hover:hover {
+            border-color: rgba(255, 30, 66, 0.5);
+            box-shadow: 0 0 25px rgba(255, 30, 66, 0.16);
+            transform: translateY(-3px);
+        }
+
+        .crimson-glow {
+            box-shadow: 0 0 22px rgba(255, 30, 66, 0.45);
+        }
+
+        .gold-glow {
+            box-shadow: 0 0 20px rgba(255, 184, 0, 0.35);
+        }
+
+        /* Custom Range Slider Styling */
+        input[type="range"].sensi-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: #1f1f29;
+            outline: none;
+        }
+
+        input[type="range"].sensi-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff1e42;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(255, 30, 66, 0.85);
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"].sensi-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* HUD Simulator Phone Screen */
+        .hud-screen {
+            background: radial-gradient(circle at 50% 35%, #232736 0%, #11131a 65%, #090a0e 100%);
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .hud-btn {
+            position: absolute;
+            border-radius: 9999px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+        }
+
+        .hud-btn:hover {
+            border-color: #ffb800;
+            background: rgba(255, 184, 0, 0.25);
+            transform: translate(-50%, -50%) scale(1.08) !important;
+            z-index: 20;
+        }
+
+        .hud-btn-fire {
+            border-color: #ff1e42;
+            background: rgba(255, 30, 66, 0.28);
+            box-shadow: 0 0 16px rgba(255, 30, 66, 0.5);
+        }
+
+        .hud-rect {
+            position: absolute;
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            background: rgba(15, 17, 24, 0.72);
+            backdrop-filter: blur(5px);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+        }
+
+        .hud-rect:hover {
+            border-color: #ffb800;
+            box-shadow: 0 0 14px rgba(255, 184, 0, 0.35);
+            z-index: 20;
+        }
+
+        .hud-skill-btn {
+            border-radius: 0.65rem;
+            border-color: #ff1e42;
+            background: linear-gradient(135deg, rgba(255, 30, 66, 0.35), rgba(255, 184, 0, 0.25));
+            box-shadow: 0 0 14px rgba(255, 30, 66, 0.45);
+        }
+
+        /* Animated Pulse Dot */
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            70% { transform: scale(1.7); opacity: 0; }
+            100% { transform: scale(1.7); opacity: 0; }
+        }
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: #ff1e42;
+            animation: pulseRing 2s infinite;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-crimson selection:text-white">
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass-card border-l-4 border-crimson px-5 py-3.5 rounded-xl flex items-center gap-3 shadow-2xl">
+            <div class="w-8 h-8 rounded-lg bg-crimson/20 text-crimson flex items-center justify-center">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <p id="toastTitle" class="font-rajdhani font-bold text-base text-white tracking-wide">COPIED TO CLIPBOARD</p>
+                <p id="toastMessage" class="text-xs text-gray-300">OG Jalinas HS settings ready to paste!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full bg-obsidian/90 backdrop-blur-lg border-b border-white/10">
+        <div class="w-full px-4 sm:px-8 lg:px-12">
+            <div class="flex items-center justify-between gap-4 h-16 md:h-20 w-full">
+                <!-- Brand Logo -->
+                <a href="#home" class="flex items-center gap-3 group shrink-0">
+                    <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-crimson to-crimsonDark flex items-center justify-center crimson-glow group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-crosshairs text-white text-xl"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-orbitron font-black text-lg sm:text-xl tracking-wider text-white leading-none">
+                            OG JALINAS <span class="text-crimson">HS</span>
+                        </span>
+                        <span class="font-rajdhani text-[11px] font-bold tracking-[0.22em] text-amberGold uppercase mt-0.5">
+                            HEADSHOT LABS
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav Links -->
+                <nav class="hidden xl:flex flex-1 items-center justify-evenly max-w-4xl mx-6 font-rajdhani font-bold text-base tracking-wider uppercase">
+                    <a href="#home" class="text-gray-300 hover:text-crimson transition-colors whitespace-nowrap">Home</a>
+                    <a href="#generator" class="text-gray-300 hover:text-crimson transition-colors whitespace-nowrap">Sensitivity Generator</a>
+                    <a href="#presets" class="text-gray-300 hover:text-crimson transition-colors whitespace-nowrap">Pro Settings</a>
+                    <a href="#custom-hud" class="text-gray-300 hover:text-crimson transition-colors whitespace-nowrap">Custom HUD</a>
+                    <a href="#pricing" class="text-amberGold hover:text-crimson transition-colors whitespace-nowrap">Price List</a>
+                    <a href="#tips" class="text-gray-300 hover:text-crimson transition-colors whitespace-nowrap">Tips & Tricks</a>
+                    <a href="#community" class="text-gray-300 hover:text-crimson transition-colors whitespace-nowrap">YouTube / Socials</a>
+                </nav>
+
+                <!-- Auth Controls, CTA & Mobile Toggle -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <a href="#generator" class="inline-flex items-center justify-center gap-2.5 bg-crimson hover:bg-crimsonDark text-white font-rajdhani font-bold uppercase tracking-wider text-xs sm:text-sm px-7 sm:px-10 py-2.5 rounded-xl crimson-glow transition-all active:scale-95 whitespace-nowrap">
+                        <i class="fa-solid fa-bolt text-amberGold"></i>
+                        <span>Get Sensi</span>
+                    </a>
+                    <button id="mobileMenuBtn" aria-label="Toggle Menu" class="xl:hidden w-10 h-10 rounded-xl bg-surfaceLight border border-white/10 text-gray-200 flex items-center justify-center hover:border-crimson transition-colors">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobileMenu" class="hidden xl:hidden bg-surface border-b border-white/10 px-4 pt-2 pb-5 space-y-2 font-rajdhani font-bold uppercase tracking-wider">
+            <a href="#home" class="mobile-link block px-3 py-2.5 rounded-lg text-gray-200 hover:bg-white/5 hover:text-crimson">Home</a>
+            <a href="#generator" class="mobile-link block px-3 py-2.5 rounded-lg text-gray-200 hover:bg-white/5 hover:text-crimson">Sensitivity Generator</a>
+            <a href="#presets" class="mobile-link block px-3 py-2.5 rounded-lg text-gray-200 hover:bg-white/5 hover:text-crimson">Pro Settings</a>
+            <a href="#custom-hud" class="mobile-link block px-3 py-2.5 rounded-lg text-gray-200 hover:bg-white/5 hover:text-crimson">Custom HUD</a>
+            <a href="#pricing" class="mobile-link block px-3 py-2.5 rounded-lg text-amberGold hover:bg-white/5 hover:text-crimson">Price List (45% OFF)</a>
+            <a href="#tips" class="mobile-link block px-3 py-2.5 rounded-lg text-gray-200 hover:bg-white/5 hover:text-crimson">Tips & Tricks</a>
+            <a href="#community" class="mobile-link block px-3 py-2.5 rounded-lg text-gray-200 hover:bg-white/5 hover:text-crimson">YouTube / Socials</a>
+        </div>
+    </header>
+
+    <!-- Hero Section with Subtle Animated Canvas Particles & Cyber Grid -->
+    <section id="home" class="relative overflow-hidden bg-cyber-grid pt-12 pb-16 md:pt-20 md:pb-24 border-b border-white/5">
+        <canvas id="heroParticles" class="absolute inset-0 w-full h-full pointer-events-none opacity-65"></canvas>
+        
+        <!-- Ambient Radial Glows -->
+        <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-[560px] h-[300px] bg-crimson/20 blur-[120px] rounded-full pointer-events-none"></div>
+        <div class="absolute bottom-0 right-10 w-[340px] h-[240px] bg-amberGold/10 blur-[110px] rounded-full pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <!-- Live Status Badge -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-surfaceLight/90 border border-crimson/40 mb-6">
+                <span class="relative w-2.5 h-2.5 rounded-full bg-crimson pulse-ring"></span>
+                <span class="font-rajdhani font-bold text-xs sm:text-sm tracking-widest uppercase text-gray-200">
+                    VERIFIED 200-SCALE ENGINE • <span class="text-amberGold">98.4% RED NUMBER RATE</span>
+                </span>
+            </div>
+
+            <!-- Main Headline -->
+            <h1 class="font-orbitron font-black text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white max-w-4xl mx-auto leading-[1.12]">
+                DOMINATE EVERY LOBBY WITH <span class="text-transparent bg-clip-text bg-gradient-to-r from-crimson via-red-500 to-amberGold">OG JALINAS HS</span>
+            </h1>
+
+            <!-- Subheadline -->
+            <p class="mt-5 text-gray-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+                Precision-tuned Free Fire sensitivity presets, pro HUD layouts, and one-tap headshot configurations engineered for peak performance on Android & iOS.
+            </p>
+
+            <!-- Hero Quick Action Buttons -->
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+                <a href="#generator" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-gradient-to-r from-crimson to-crimsonDark hover:brightness-110 text-white font-orbitron font-bold text-sm tracking-wider uppercase crimson-glow transition-all">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Launch Sensi Generator</span>
+                </a>
+                <a href="#presets" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/15 text-white font-orbitron font-bold text-sm tracking-wider uppercase transition-all">
+                    <i class="fa-solid fa-fire text-amberGold"></i>
+                    <span>Pro Preset Packs</span>
+                </a>
+            </div>
+
+            <!-- Telemetry Stats Bar -->
+            <div class="mt-12 grid grid-cols-4 gap-2 sm:gap-5 max-w-4xl mx-auto">
+                <div class="glass-card rounded-2xl p-2.5 sm:p-4 text-center">
+                    <div class="font-orbitron font-extrabold text-sm sm:text-2xl text-white">0 – 200</div>
+                    <div class="text-[10px] sm:text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-400 mt-1">Modern Sensi Scale</div>
+                </div>
+                <div class="glass-card rounded-2xl p-2.5 sm:p-4 text-center">
+                    <div class="font-orbitron font-extrabold text-sm sm:text-2xl text-crimson">2GB–12GB+</div>
+                    <div class="text-[10px] sm:text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-400 mt-1">All RAM Tiers</div>
+                </div>
+                <div class="glass-card rounded-2xl p-2.5 sm:p-4 text-center">
+                    <div class="font-orbitron font-extrabold text-sm sm:text-2xl text-amberGold">2 / 3 / 4F</div>
+                    <div class="text-[10px] sm:text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-400 mt-1">Claw &amp; Thumb HUD</div>
+                </div>
+                <div class="glass-card rounded-2xl p-2.5 sm:p-4 text-center">
+                    <div class="font-orbitron font-extrabold text-sm sm:text-2xl text-emerald-400">100% LEGIT</div>
+                    <div class="text-[10px] sm:text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-400 mt-1">In-Game Tuned</div>
+                </div>
+            </div>
+
+            <!-- Additional Community & Accuracy Stats Row -->
+            <div class="mt-3 sm:mt-4 grid grid-cols-2 gap-3 sm:gap-5 max-w-2xl mx-auto">
+                <div class="glass-card rounded-2xl p-2.5 sm:p-4 text-center">
+                    <div class="font-orbitron font-extrabold text-sm sm:text-2xl text-amberGold">10000 USERS</div>
+                    <div class="text-[10px] sm:text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-400 mt-1">Active Players</div>
+                </div>
+                <div class="glass-card rounded-2xl p-2.5 sm:p-4 text-center">
+                    <div class="font-orbitron font-extrabold text-sm sm:text-2xl text-crimson">99% ACCURACY</div>
+                    <div class="text-[10px] sm:text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-400 mt-1">Headshot Precision</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Interactive Sensitivity Generator & Visualizer -->
+    <section id="generator" class="py-16 md:py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                <div>
+                    <span class="font-rajdhani font-bold text-crimson uppercase tracking-[0.2em] text-sm">SMART SENSITIVITY ENGINE</span>
+                    <h2 class="font-orbitron font-extrabold text-2xl sm:text-4xl text-white mt-1">
+                        CUSTOM <span class="text-crimson">HEADSHOT</span> GENERATOR
+                    </h2>
+                </div>
+                <p class="text-gray-400 text-sm max-w-md">
+                    Select your device brand, model, RAM tier, and combat style to generate calibrated 0–200 sensitivity values.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Left Column: Device & Playstyle Inputs -->
+                <div class="lg:col-span-5 glass-card rounded-2xl p-6 sm:p-7 border border-white/10 space-y-6">
+                    <!-- Device Brand -->
+                    <div>
+                        <label for="deviceBrand" class="block font-rajdhani font-bold uppercase tracking-wider text-sm text-gray-200 mb-2">
+                            1. Select Device Brand
+                        </label>
+                        <select id="deviceBrand" class="w-full px-4 py-3 rounded-xl bg-surfaceLight border border-white/15 text-white font-medium focus:outline-none focus:border-crimson transition-colors">
+                            <option value="samsung">Samsung Galaxy (A / M / S Series)</option>
+                            <option value="apple">Apple iPhone / iPad (iOS)</option>
+                            <option value="xiaomi">Xiaomi / Redmi / POCO</option>
+                            <option value="realme">Realme / Narzo</option>
+                            <option value="vivo">Vivo / iQOO</option>
+                            <option value="oppo">Oppo / Reno</option>
+                            <option value="oneplus">OnePlus Nord / Flagship</option>
+                            <option value="other">ASUS ROG / Infinix / Tecno / Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Device Model Selector + Custom Input -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="deviceModelSelect" class="block font-rajdhani font-bold uppercase tracking-wider text-xs text-gray-300 mb-1.5">
+                                Popular Model
+                            </label>
+                            <select id="deviceModelSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-surfaceLight border border-white/15 text-white text-sm focus:outline-none focus:border-crimson transition-colors">
+                                <option value="Galaxy A05">Galaxy A05</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="deviceModelCustom" class="block font-rajdhani font-bold uppercase tracking-wider text-xs text-gray-300 mb-1.5">
+                                Type Exact Model
+                            </label>
+                            <input id="deviceModelCustom" type="text" placeholder="e.g. A06, A05, 14, 15" class="w-full px-3.5 py-2.5 rounded-xl bg-surfaceLight border border-white/15 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-crimson transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- RAM Tier Selector -->
+                    <div>
+                        <label class="block font-rajdhani font-bold uppercase tracking-wider text-sm text-gray-200 mb-2">
+                            2. Device RAM Tier
+                        </label>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2">
+                            <button type="button" data-ram="2" class="ram-btn py-2.5 px-2 rounded-xl bg-surfaceLight border border-white/10 text-gray-300 font-orbitron font-bold text-xs transition-all">2GB</button>
+                            <button type="button" data-ram="3" class="ram-btn py-2.5 px-2 rounded-xl bg-surfaceLight border border-white/10 text-gray-300 font-orbitron font-bold text-xs transition-all">3GB</button>
+                            <button type="button" data-ram="4" class="ram-btn py-2.5 px-2 rounded-xl bg-surfaceLight border border-white/10 text-gray-300 font-orbitron font-bold text-xs transition-all">4GB</button>
+                            <button type="button" data-ram="6" class="ram-btn py-2.5 px-2 rounded-xl bg-surfaceLight border border-white/10 text-gray-300 font-orbitron font-bold text-xs transition-all">6GB</button>
+                            <button type="button" data-ram="8" class="ram-btn active py-2.5 px-2 rounded-xl bg-crimson/20 border border-crimson text-white font-orbitron font-bold text-xs transition-all">8GB</button>
+                            <button type="button" data-ram="12" class="ram-btn py-2.5 px-2 rounded-xl bg-surfaceLight border border-white/10 text-gray-300 font-orbitron font-bold text-xs transition-all">12GB+</button>
+                        </div>
+                    </div>
+
+                    <!-- Combat Playstyle -->
+                    <div>
+                        <label class="block font-rajdhani font-bold uppercase tracking-wider text-sm text-gray-200 mb-2">
+                            3. Combat Playstyle
+                        </label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" data-style="onetap" class="style-btn active p-3 rounded-xl bg-crimson/20 border border-crimson text-left transition-all">
+                                <div class="font-rajdhani font-bold text-sm uppercase text-white flex items-center gap-1.5">
+                                    <i class="fa-solid fa-crosshairs text-crimson"></i> One-Tap HS
+                                </div>
+                                <div class="text-[11px] text-gray-400 mt-0.5">Deagle / M1887 flicks</div>
+                            </button>
+                            <button type="button" data-style="rush" class="style-btn p-3 rounded-xl bg-surfaceLight border border-white/10 text-left transition-all">
+                                <div class="font-rajdhani font-bold text-sm uppercase text-white flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bolt text-amberGold"></i> Rush / SMG
+                                </div>
+                                <div class="text-[11px] text-gray-400 mt-0.5">Fast close-range drag</div>
+                            </button>
+                            <button type="button" data-style="allrounder" class="style-btn p-3 rounded-xl bg-surfaceLight border border-white/10 text-left transition-all">
+                                <div class="font-rajdhani font-bold text-sm uppercase text-white flex items-center gap-1.5">
+                                    <i class="fa-solid fa-shield-halved text-emerald-400"></i> All-Rounder
+                                </div>
+                                <div class="text-[11px] text-gray-400 mt-0.5">BR + CS balanced aim</div>
+                            </button>
+                            <button type="button" data-style="sniper" class="style-btn p-3 rounded-xl bg-surfaceLight border border-white/10 text-left transition-all">
+                                <div class="font-rajdhani font-bold text-sm uppercase text-white flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye text-sky-400"></i> Sniper / AWM
+                                </div>
+                                <div class="text-[11px] text-gray-400 mt-0.5">Quick-scope accuracy</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="generateSensiBtn" type="button" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-crimson to-crimsonDark hover:brightness-110 text-white font-orbitron font-bold text-sm uppercase tracking-wider crimson-glow transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amberGold"></i>
+                        <span>Generate My Sensi</span>
+                    </button>
+                </div>
+
+                <!-- Right Column: Live 0-200 Sensitivity Sliders & Hardware Specs -->
+                <div class="lg:col-span-7 glass-card rounded-2xl p-6 sm:p-7 border border-white/10 space-y-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/10">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 id="outputPresetTitle" class="font-orbitron font-bold text-lg sm:text-xl text-white">
+                                    OG JALINAS CUSTOM CALIBRATION
+                                </h3>
+                                <span id="activeProfileBadge" class="px-2.5 py-0.5 rounded-md bg-crimson/20 text-crimson font-rajdhani font-bold text-xs uppercase tracking-wider">
+                                    READY
+                                </span>
+                            </div>
+                            <p id="outputDeviceSubtitle" class="text-xs sm:text-sm text-gray-400 mt-1">
+                                Samsung Galaxy A05 • 8GB RAM • One-Tap Headshot
+                            </p>
+                        </div>
+
+                        <button id="copySensiBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/15 text-amberGold font-rajdhani font-bold uppercase text-xs sm:text-sm tracking-wider transition-all active:scale-95">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Copy Settings</span>
+                        </button>
+                    </div>
+
+                    <!-- 6 Sensitivity Sliders (0 - 200 Scale) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="bg-obsidian/60 p-4 rounded-xl border border-white/5">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-rajdhani font-bold uppercase text-sm text-gray-200">General</span>
+                                <span id="val-general" class="font-orbitron font-extrabold text-base text-crimson">192</span>
+                            </div>
+                            <input type="range" min="0" max="200" value="192" data-key="general" class="sensi-slider">
+                        </div>
+
+                        <div class="bg-obsidian/60 p-4 rounded-xl border border-white/5">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-rajdhani font-bold uppercase text-sm text-gray-200">Red Dot</span>
+                                <span id="val-redDot" class="font-orbitron font-extrabold text-base text-crimson">186</span>
+                            </div>
+                            <input type="range" min="0" max="200" value="186" data-key="redDot" class="sensi-slider">
+                        </div>
+
+                        <div class="bg-obsidian/60 p-4 rounded-xl border border-white/5">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-rajdhani font-bold uppercase text-sm text-gray-200">2x Scope</span>
+                                <span id="val-scope2x" class="font-orbitron font-extrabold text-base text-white">178</span>
+                            </div>
+                            <input type="range" min="0" max="200" value="178" data-key="scope2x" class="sensi-slider">
+                        </div>
+
+                        <div class="bg-obsidian/60 p-4 rounded-xl border border-white/5">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-rajdhani font-bold uppercase text-sm text-gray-200">4x Scope</span>
+                                <span id="val-scope4x" class="font-orbitron font-extrabold text-base text-white">168</span>
+                            </div>
+                            <input type="range" min="0" max="200" value="168" data-key="scope4x" class="sensi-slider">
+                        </div>
+
+                        <div class="bg-obsidian/60 p-4 rounded-xl border border-white/5">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-rajdhani font-bold uppercase text-sm text-gray-200">Sniper Scope</span>
+                                <span id="val-sniper" class="font-orbitron font-extrabold text-base text-amberGold">115</span>
+                            </div>
+                            <input type="range" min="0" max="200" value="115" data-key="sniper" class="sensi-slider">
+                        </div>
+
+                        <div class="bg-obsidian/60 p-4 rounded-xl border border-white/5">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-rajdhani font-bold uppercase text-sm text-gray-200">Free Look</span>
+                                <span id="val-freeLook" class="font-orbitron font-extrabold text-base text-sky-400">160</span>
+                            </div>
+                            <input type="range" min="0" max="200" value="160" data-key="freeLook" class="sensi-slider">
+                        </div>
+                    </div>
+
+                    <!-- Recommended Hardware & Button Metrics -->
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <div class="bg-surfaceLight/90 border border-white/10 rounded-xl p-3.5 text-center">
+                            <div class="text-[11px] font-rajdhani font-bold uppercase tracking-wider text-gray-400">Recommended DPI</div>
+                            <div id="rec-dpi" class="font-orbitron font-extrabold text-sm sm:text-lg text-amberGold mt-1">540 DPI</div>
+                        </div>
+                        <div class="bg-surfaceLight/90 border border-white/10 rounded-xl p-3.5 text-center">
+                            <div class="text-[11px] font-rajdhani font-bold uppercase tracking-wider text-gray-400">Fire Button Size</div>
+                            <div id="rec-fireBtn" class="font-orbitron font-extrabold text-sm sm:text-lg text-crimson mt-1">44%</div>
+                        </div>
+                        <div class="bg-surfaceLight/90 border border-white/10 rounded-xl p-3.5 text-center">
+                            <div class="text-[11px] font-rajdhani font-bold uppercase tracking-wider text-gray-400">Touch Response</div>
+                            <div id="rec-pointer" class="font-orbitron font-extrabold text-sm sm:text-lg text-emerald-400 mt-1">MAX</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Preset Packs Section -->
+    <section id="presets" class="py-16 md:py-24 bg-surface/60 border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="font-rajdhani font-bold text-amberGold uppercase tracking-[0.2em] text-sm">PRO-TESTED LOADOUTS</span>
+                <h2 class="font-orbitron font-extrabold text-2xl sm:text-4xl text-white mt-1">
+                    FEATURED <span class="text-crimson">PRESET</span> PACKS
+                </h2>
+                <p class="text-gray-400 text-sm sm:text-base mt-2">
+                    Load OG Jalinas HS signature presets directly into the interactive visualizer or copy them with one tap.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Preset Card 1 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 px-3.5 py-1 bg-crimson text-white font-rajdhani font-bold text-xs uppercase tracking-widest rounded-bl-xl">
+                        SIGNATURE #1
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-crimson/20 text-crimson flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-orbitron font-bold text-lg text-white">OG Jalinas Official Tournament Sensi</h3>
+                                <p class="text-xs text-gray-400">Balanced Red-Number lock for Clash Squad & Esports Scrims</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 my-5 text-center">
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">General</div>
+                                <div class="font-orbitron font-bold text-sm text-crimson">195</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">Red Dot</div>
+                                <div class="font-orbitron font-bold text-sm text-crimson">188</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">2x Scope</div>
+                                <div class="font-orbitron font-bold text-sm text-white">180</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">4x Scope</div>
+                                <div class="font-orbitron font-bold text-sm text-white">172</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">Fire Btn</div>
+                                <div class="font-orbitron font-bold text-sm text-amberGold">43%</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">DPI</div>
+                                <div class="font-orbitron font-bold text-sm text-amberGold">560</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" onclick="applyPreset('tournament')" class="flex-1 py-2.5 px-4 rounded-xl bg-crimson hover:bg-crimsonDark text-white font-rajdhani font-bold uppercase text-sm tracking-wider transition-colors flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-sliders"></i> Load in Visualizer
+                        </button>
+                        <button type="button" onclick="copyPresetDirectly('tournament')" class="py-2.5 px-4 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/15 text-gray-200 font-rajdhani font-bold uppercase text-sm tracking-wider transition-colors">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preset Card 2 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 px-3.5 py-1 bg-amberGold text-obsidian font-rajdhani font-extrabold text-xs uppercase tracking-widest rounded-bl-xl">
+                        ONE-TAP KING
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-amberGold/20 text-amberGold flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-skull-crossbones"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-orbitron font-bold text-lg text-white">One-Tap Desert Eagle / Woodpecker Preset</h3>
+                                <p class="text-xs text-gray-400">Ultra-snappy vertical flick response for single-shot headshots</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 my-5 text-center">
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">General</div>
+                                <div class="font-orbitron font-bold text-sm text-crimson">199</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">Red Dot</div>
+                                <div class="font-orbitron font-bold text-sm text-crimson">194</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">2x Scope</div>
+                                <div class="font-orbitron font-bold text-sm text-white">185</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">4x Scope</div>
+                                <div class="font-orbitron font-bold text-sm text-white">176</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">Fire Btn</div>
+                                <div class="font-orbitron font-bold text-sm text-amberGold">40%</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">DPI</div>
+                                <div class="font-orbitron font-bold text-sm text-amberGold">600</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" onclick="applyPreset('onetap')" class="flex-1 py-2.5 px-4 rounded-xl bg-crimson hover:bg-crimsonDark text-white font-rajdhani font-bold uppercase text-sm tracking-wider transition-colors flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-sliders"></i> Load in Visualizer
+                        </button>
+                        <button type="button" onclick="copyPresetDirectly('onetap')" class="py-2.5 px-4 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/15 text-gray-200 font-rajdhani font-bold uppercase text-sm tracking-wider transition-colors">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preset Card 3 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 px-3.5 py-1 bg-emerald-500 text-obsidian font-rajdhani font-extrabold text-xs uppercase tracking-widest rounded-bl-xl">
+                        LOW-END BOOST
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-orbitron font-bold text-lg text-white">Low-End Device (2GB–4GB RAM) Zero-Lag Sensi</h3>
+                                <p class="text-xs text-gray-400">Compensates for lower 60Hz touch sampling without frame-drop jitter</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 my-5 text-center">
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">General</div>
+                                <div class="font-orbitron font-bold text-sm text-crimson">200</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">Red Dot</div>
+                                <div class="font-orbitron font-bold text-sm text-crimson">198</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">2x Scope</div>
+                                <div class="font-orbitron font-bold text-sm text-white">192</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">4x Scope</div>
+                                <div class="font-orbitron font-bold text-sm text-white">185</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">Fire Btn</div>
+                                <div class="font-orbitron font-bold text-sm text-amberGold">48%</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">DPI</div>
+                                <div class="font-orbitron font-bold text-sm text-amberGold">480</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" onclick="applyPreset('lowend')" class="flex-1 py-2.5 px-4 rounded-xl bg-crimson hover:bg-crimsonDark text-white font-rajdhani font-bold uppercase text-sm tracking-wider transition-colors flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-sliders"></i> Load in Visualizer
+                        </button>
+                        <button type="button" onclick="copyPresetDirectly('lowend')" class="py-2.5 px-4 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/15 text-gray-200 font-rajdhani font-bold uppercase text-sm tracking-wider transition-colors">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preset Card 4 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 px-3.5 py-1 bg-sky-400 text-obsidian font-rajdhani font-extrabold text-xs uppercase tracking-widest rounded-bl-xl">
+                        IOS / IPAD PRO
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-sky-400/20 text-sky-400 flex items-center justify-center text-lg">
+                                <i class="fa-brands fa-apple"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-orbitron font-bold text-lg text-white">iOS / iPad Pro High-Speed Drag Preset</h3>
+                                <p class="text-xs text-gray-400">Calibrated for Apple ProMotion 120Hz & Gliding Cursor Speed</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 my-5 text-center">
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">General</div>
+                                <div class="font-orbitron font-bold text-sm text-crimson">182</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">Red Dot</div>
+                                <div class="font-orbitron font-bold text-sm text-crimson">175</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">2x Scope</div>
+                                <div class="font-orbitron font-bold text-sm text-white">168</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">4x Scope</div>
+                                <div class="font-orbitron font-bold text-sm text-white">160</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">Fire Btn</div>
+                                <div class="font-orbitron font-bold text-sm text-amberGold">45%</div>
+                            </div>
+                            <div class="bg-obsidian/80 rounded-lg p-2 border border-white/5">
+                                <div class="text-[10px] text-gray-400 uppercase font-rajdhani font-bold">Cursor</div>
+                                <div class="font-orbitron font-bold text-sm text-amberGold">112</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" onclick="applyPreset('ios')" class="flex-1 py-2.5 px-4 rounded-xl bg-crimson hover:bg-crimsonDark text-white font-rajdhani font-bold uppercase text-sm tracking-wider transition-colors flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-sliders"></i> Load in Visualizer
+                        </button>
+                        <button type="button" onclick="copyPresetDirectly('ios')" class="py-2.5 px-4 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/15 text-gray-200 font-rajdhani font-bold uppercase text-sm tracking-wider transition-colors">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Custom HUD Previewer -->
+    <section id="custom-hud" class="py-16 md:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                <div>
+                    <span class="font-rajdhani font-bold text-crimson uppercase tracking-[0.2em] text-sm">ERGONOMIC CONTROL LAYOUTS</span>
+                    <h2 class="font-orbitron font-extrabold text-2xl sm:text-4xl text-white mt-1">
+                        INTERACTIVE <span class="text-amberGold">CUSTOM HUD</span> LAB
+                    </h2>
+                </div>
+
+                <!-- HUD Mode Switcher Tabs -->
+                <div class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-xl bg-surfaceLight border border-white/10 self-start md:self-auto">
+                    <button type="button" data-hud="2finger" class="hud-tab-btn active px-4 py-2 rounded-lg bg-crimson text-white font-rajdhani font-bold uppercase text-sm tracking-wider transition-all">
+                        2-Finger Thumb
+                    </button>
+                    <button type="button" data-hud="3finger" class="hud-tab-btn px-4 py-2 rounded-lg text-gray-300 hover:text-white font-rajdhani font-bold uppercase text-sm tracking-wider transition-all">
+                        3-Finger Claw
+                    </button>
+                    <button type="button" data-hud="4finger" class="hud-tab-btn px-4 py-2 rounded-lg text-gray-300 hover:text-white font-rajdhani font-bold uppercase text-sm tracking-wider transition-all">
+                        4-Finger Pro Claw
+                    </button>
+                    <span id="hudRamBadge" class="inline-flex items-center px-3 py-2 rounded-lg bg-obsidian/90 border border-amberGold/35 text-amberGold font-orbitron font-bold text-xs tracking-wider">
+                        8GB HUD SCALE
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Interactive Simulated Mobile Landscape Screen -->
+                <div class="lg:col-span-8">
+                    <div class="p-3 sm:p-4 rounded-[2rem] bg-gradient-to-b from-zinc-800 to-zinc-950 border-2 border-white/15 shadow-2xl">
+                        <div id="hudCanvas" class="hud-screen w-full aspect-[16/9] rounded-[1.4rem] border border-white/10">
+                            <!-- Subtle Crosshair Center Reference -->
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-35">
+                                <div class="w-8 h-8 rounded-full border border-crimson flex items-center justify-center">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-amberGold"></div>
+                                </div>
+                            </div>
+
+                            <!-- Square Minimap (Top-Left, Sharp/Lightly Rounded Square - NOT Radar) -->
+                            <div id="hudBtn-minimap" onclick="inspectHudButton('minimap')" class="hud-rect rounded-sm overflow-hidden flex flex-col justify-between p-1.5" style="left: 3%; top: 4%; width: 88px; height: 88px;">
+                                <!-- Minimap Grid & Safe Zone Square -->
+                                <div class="absolute inset-0 opacity-25 pointer-events-none" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 18px 18px;"></div>
+                                <div class="absolute inset-2.5 border border-white/70 pointer-events-none"></div>
+                                <div class="absolute inset-5 border border-sky-400/80 pointer-events-none"></div>
+                                <!-- Compass Top -->
+                                <div class="relative z-10 flex justify-between text-[8px] font-orbitron text-amberGold leading-none px-0.5">
+                                    <span>NW</span><span>N</span><span>NE</span>
+                                </div>
+                                <!-- Player Arrow Center -->
+                                <div class="relative z-10 self-center text-amberGold text-[10px]">
+                                    <i class="fa-solid fa-location-arrow -rotate-45"></i>
+                                </div>
+                                <!-- Compass Bottom -->
+                                <div class="relative z-10 flex justify-between text-[8px] font-orbitron text-gray-300 leading-none px-0.5">
+                                    <span>W</span><span>MAP</span><span>E</span>
+                                </div>
+                            </div>
+
+                            <!-- Gun Slot Rack (Primary 1, Secondary 2, Melee/Fist) -->
+                            <div id="hudBtn-gunslot" onclick="inspectHudButton('gunslot')" class="hud-rect rounded-lg p-1.5 flex flex-col justify-between" style="left: 72%; top: 4%; width: 158px; height: 74px;">
+                                <div class="grid grid-cols-3 gap-1 flex-1 min-h-0">
+                                    <div class="bg-crimson/25 border border-crimson/70 rounded flex flex-col items-center justify-center px-0.5">
+                                        <i class="fa-solid fa-gun text-xs text-white"></i>
+                                        <span class="text-[8px] text-amberGold leading-none mt-0.5">M1887</span>
+                                    </div>
+                                    <div class="bg-white/5 border border-white/25 rounded flex flex-col items-center justify-center px-0.5">
+                                        <i class="fa-solid fa-gun text-xs text-gray-200"></i>
+                                        <span class="text-[8px] text-gray-300 leading-none mt-0.5">DEAGLE</span>
+                                    </div>
+                                    <div class="bg-white/5 border border-white/20 rounded flex flex-col items-center justify-center px-0.5">
+                                        <i class="fa-solid fa-hand-fist text-xs text-amberGold"></i>
+                                        <span class="text-[8px] text-gray-400 leading-none mt-0.5">FIST</span>
+                                    </div>
+                                </div>
+                                <div class="text-[7px] text-center tracking-wide text-amberGold/95 leading-tight pt-0.5 border-t border-white/15 truncate">
+                                    make you hud . make your god
+                                </div>
+                            </div>
+
+                            <!-- HP / EP Status Bar -->
+                            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-36 sm:w-52 h-2.5 rounded-sm bg-black/70 border border-white/15 overflow-hidden pointer-events-none">
+                                <div class="w-4/5 h-full bg-gradient-to-r from-emerald-500 to-lime-400"></div>
+                            </div>
+
+                            <!-- Joystick (Dynamic Position & Size) -->
+                            <div id="hudBtn-joystick" onclick="inspectHudButton('joystick')" class="hud-btn opacity-75">
+                                <div class="w-5 h-5 rounded-full bg-white/45"></div>
+                                <span class="text-[7px] uppercase mt-0.5">MOVE</span>
+                            </div>
+
+                            <!-- Backpack Button -->
+                            <div id="hudBtn-backpack" onclick="inspectHudButton('backpack')" class="hud-btn border-amberGold/70 bg-amberGold/15">
+                                <i class="fa-solid fa-suitcase text-[11px] sm:text-xs text-amberGold"></i>
+                                <span class="text-[8px] uppercase">BAG</span>
+                            </div>
+
+                            <!-- Medkit Button -->
+                            <div id="hudBtn-medkit" onclick="inspectHudButton('medkit')" class="hud-btn border-emerald-400/80 bg-emerald-500/20">
+                                <i class="fa-solid fa-kit-medical text-[11px] sm:text-xs text-emerald-300"></i>
+                                <span class="text-[8px] uppercase">MED</span>
+                            </div>
+
+                            <!-- Active Character Skill Button -->
+                            <div id="hudBtn-skill" onclick="inspectHudButton('skill')" class="hud-btn hud-skill-btn">
+                                <i class="fa-solid fa-bolt-lightning text-xs sm:text-sm text-amberGold"></i>
+                                <span class="text-[8px] uppercase">SKILL</span>
+                            </div>
+
+                            <!-- Left Fire Button -->
+                            <div id="hudBtn-leftfire" onclick="inspectHudButton('leftfire')" class="hud-btn border-crimson/70 bg-crimson/20">
+                                <i class="fa-solid fa-fire-flame-curved text-[11px] sm:text-xs text-crimson"></i>
+                                <span class="text-[8px] uppercase">L-FIRE</span>
+                            </div>
+
+                            <!-- Right Main Fire Button -->
+                            <div id="hudBtn-fire" onclick="inspectHudButton('fire')" class="hud-btn hud-btn-fire">
+                                <i class="fa-solid fa-fire text-sm sm:text-base"></i>
+                                <span id="hudFireBadge" class="text-[9px] uppercase font-bold">43%</span>
+                            </div>
+
+                            <!-- Jump Button -->
+                            <div id="hudBtn-jump" onclick="inspectHudButton('jump')" class="hud-btn">
+                                <i class="fa-solid fa-arrow-up text-xs sm:text-sm"></i>
+                                <span class="text-[8px] uppercase">JUMP</span>
+                            </div>
+
+                            <!-- Crouch / Sit Button -->
+                            <div id="hudBtn-crouch" onclick="inspectHudButton('crouch')" class="hud-btn">
+                                <i class="fa-solid fa-person-arrow-down-to-line text-xs sm:text-sm"></i>
+                                <span class="text-[8px] uppercase">SIT</span>
+                            </div>
+
+                            <!-- Prone Button -->
+                            <div id="hudBtn-prone" onclick="inspectHudButton('prone')" class="hud-btn">
+                                <i class="fa-solid fa-person-praying text-[10px] sm:text-xs"></i>
+                                <span class="text-[8px] uppercase">PRONE</span>
+                            </div>
+
+                            <!-- Gloo Wall Button -->
+                            <div id="hudBtn-gloo" onclick="inspectHudButton('gloo')" class="hud-btn border-sky-400/80 bg-sky-500/20">
+                                <i class="fa-solid fa-shield text-xs sm:text-sm text-sky-300"></i>
+                                <span class="text-[8px] uppercase">GLOO</span>
+                            </div>
+
+                            <!-- Scope Button -->
+                            <div id="hudBtn-scope" onclick="inspectHudButton('scope')" class="hud-btn">
+                                <i class="fa-solid fa-crosshairs text-xs sm:text-sm"></i>
+                                <span class="text-[8px] uppercase">SCOPE</span>
+                            </div>
+
+                            <!-- Reload Button -->
+                            <div id="hudBtn-reload" onclick="inspectHudButton('reload')" class="hud-btn">
+                                <i class="fa-solid fa-rotate-right text-[10px] sm:text-xs"></i>
+                                <span class="text-[8px] uppercase">RELOAD</span>
+                            </div>
+
+                            <!-- Sprint Button -->
+                            <div id="hudBtn-sprint" onclick="inspectHudButton('sprint')" class="hud-btn border-amberGold/80 bg-amberGold/20">
+                                <i class="fa-solid fa-person-running text-xs sm:text-sm text-amberGold"></i>
+                                <span class="text-[8px] uppercase">RUN</span>
+                            </div>
+
+                            <!-- HUD Watermark -->
+                            <div class="absolute bottom-2 right-3 font-orbitron text-[9px] text-white/30 tracking-widest pointer-events-none">
+                                OG JALINAS HS HUD
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HUD Details & Button Inspector Panel -->
+                <div class="lg:col-span-4 glass-card rounded-2xl p-6 border border-white/10 space-y-5">
+                    <div>
+                        <span id="hudBadge" class="inline-block px-2.5 py-1 rounded-md bg-crimson/20 text-crimson font-rajdhani font-bold text-xs uppercase tracking-wider">
+                            2-FINGER THUMB LAYOUT
+                        </span>
+                        <h3 id="hudTitle" class="font-orbitron font-bold text-xl text-white mt-2">
+                            Classic High-Speed Drag
+                        </h3>
+                        <p id="hudDesc" class="text-sm text-gray-300 mt-2 leading-relaxed">
+                            Designed for effortless vertical thumb sweeps. Keeps the Fire button low on the right side to maximize drag runway for One-Tap headshots.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Button Inspector Box -->
+                    <div class="p-4 rounded-xl bg-surfaceLight border border-amberGold/30">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-rajdhani font-bold text-xs uppercase tracking-wider text-amberGold">
+                                <i class="fa-solid fa-hand-pointer mr-1"></i> Button Inspector (Tap Any HUD Item)
+                            </span>
+                        </div>
+                        <div id="inspectorName" class="font-orbitron font-bold text-base text-white">Right Fire Button</div>
+                        <div class="grid grid-cols-3 gap-2 mt-2.5 text-xs">
+                            <div class="bg-obsidian/70 px-2.5 py-2 rounded-lg">
+                                <span class="text-gray-400 block text-[10px]">Size (%)</span>
+                                <span id="inspectorSize" class="font-orbitron font-bold text-crimson text-sm">43%</span>
+                            </div>
+                            <div class="bg-obsidian/70 px-2.5 py-2 rounded-lg">
+                                <span class="text-gray-400 block text-[10px]">Opacity</span>
+                                <span id="inspectorOpacity" class="font-orbitron font-bold text-white text-sm">35%</span>
+                            </div>
+                            <div class="bg-obsidian/70 px-2.5 py-2 rounded-lg">
+                                <span class="text-gray-400 block text-[10px]">Pos (X/Y)</span>
+                                <span id="inspectorPos" class="font-orbitron font-bold text-amberGold text-xs">84/74</span>
+                            </div>
+                        </div>
+                        <p id="inspectorTip" class="text-xs text-gray-300 mt-2.5">
+                            Place near the bottom-right third so your thumb has 3cm of upward travel room.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-gray-300 pt-2 border-t border-white/10">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Active RAM Button Scaling:</span>
+                            <span id="hudRamScaleText" class="font-bold text-amberGold">8GB (1.00x Balanced)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Quick Weapon Switch:</span>
+                            <span class="font-bold text-emerald-400">ENABLED</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Left Fire Button:</span>
+                            <span class="font-bold text-white">ALWAYS ON (Sit-Up Gloo)</span>
+                        </div>
+                        <p class="text-[11px] text-amberGold/90 pt-1.5 border-t border-white/5 leading-relaxed">
+                            Make your own HUD layout for your fingers and build your own custom HUD that fits your gameplay.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIP Price List & Platform Packs Section -->
+    <section id="pricing" class="py-16 md:py-24 bg-obsidian relative border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="font-rajdhani font-bold text-amberGold uppercase tracking-[0.2em] text-sm">OFFICIAL VIP PACKAGES</span>
+                <h2 class="font-orbitron font-extrabold text-2xl sm:text-4xl text-white mt-1">
+                    OG JALINAS HS <span class="text-crimson">PRICE LIST</span>
+                </h2>
+                <p class="text-gray-400 text-sm sm:text-base mt-2">
+                    Choose your platform-specific pro sensitivity & headshot configuration pack. Every plan includes exclusive free bonus setups!
+                </p>
+            </div>
+
+            <!-- 3 Individual Platform Cards: Android, iOS, PC -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <!-- Android Pack -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 sm:p-7 flex flex-col justify-between border border-emerald-500/25 relative overflow-hidden">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl">
+                                <i class="fa-brands fa-android"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-rajdhani font-bold text-xs uppercase tracking-wider">
+                                ALL ANDROID
+                            </span>
+                        </div>
+                        <h3 class="font-orbitron font-bold text-xl text-white">Android Pro Sensi Pack</h3>
+                        <p class="text-xs text-gray-400 mt-1">Samsung, Redmi, POCO, Realme, Vivo, Oppo & Low-End 2GB–12GB+</p>
+
+                        <div class="my-5 pb-5 border-b border-white/10">
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-orbitron font-black text-3xl text-white">LKR 1,200</span>
+                                <span class="text-xs text-gray-400 font-rajdhani uppercase">/ One-Time</span>
+                            </div>
+                        </div>
+
+                        <ul class="space-y-2.5 text-sm text-gray-300 mb-5">
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                <span>Exact 0–200 Device-Specific Sensi</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                <span>Safe Smallest Width (DPI) & Pointer Speed</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                <span>2 / 3 / 4-Finger Pro Custom HUD Code</span>
+                            </li>
+                        </ul>
+
+                        <!-- Bonus Box -->
+                        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 mb-6">
+                            <div class="font-rajdhani font-extrabold text-xs uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-gift"></i> FREE ANDROID BONUS INCLUDED:
+                            </div>
+                            <p class="text-xs text-gray-200 mt-1">
+                                + Zero-Lag FPS Booster Config &amp; Desert Eagle One-Tap Drag Guide!
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="selectPackage('Android Pro Sensi Pack', 'LKR 1,200', 'Zero-Lag FPS Booster + Desert Eagle One-Tap Guide')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-orbitron font-bold text-xs sm:text-sm uppercase tracking-wider transition-all active:scale-95">
+                        Order Android Pack
+                    </button>
+                </div>
+
+                <!-- iOS Pack -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 sm:p-7 flex flex-col justify-between border border-sky-400/25 relative overflow-hidden">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-sky-400/20 text-sky-400 flex items-center justify-center text-2xl">
+                                <i class="fa-brands fa-apple"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-sky-400/15 text-sky-400 font-rajdhani font-bold text-xs uppercase tracking-wider">
+                                IPHONE / IPAD
+                            </span>
+                        </div>
+                        <h3 class="font-orbitron font-bold text-xl text-white">iOS / iPad Pro Sensi Pack</h3>
+                        <p class="text-xs text-gray-400 mt-1">iPhone X to 16 Pro Max & iPad 60Hz / 120Hz ProMotion</p>
+
+                        <div class="my-5 pb-5 border-b border-white/10">
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-orbitron font-black text-3xl text-white">LKR 1,500</span>
+                                <span class="text-xs text-gray-400 font-rajdhani uppercase">/ One-Time</span>
+                            </div>
+                        </div>
+
+                        <ul class="space-y-2.5 text-sm text-gray-300 mb-5">
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-sky-400"></i>
+                                <span>iOS Gliding Cursor &amp; Tracking Speed Setup</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-sky-400"></i>
+                                <span>AssistiveTouch &amp; Switch Control Tuning</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-sky-400"></i>
+                                <span>Pure Red-Number M1887 &amp; UMP Calibration</span>
+                            </li>
+                        </ul>
+
+                        <!-- Bonus Box -->
+                        <div class="p-3.5 rounded-xl bg-sky-400/10 border border-sky-400/30 mb-6">
+                            <div class="font-rajdhani font-extrabold text-xs uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-gift"></i> FREE iOS BONUS INCLUDED:
+                            </div>
+                            <p class="text-xs text-gray-200 mt-1">
+                                + ProMotion 120FPS Smooth Lock &amp; 360° Sit-Up Gloo Wall Macro-Free Timing!
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="selectPackage('iOS / iPad Pro Sensi Pack', 'LKR 1,500', 'ProMotion 120FPS Lock + 360° Gloo Wall Timing')" class="w-full py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-obsidian font-orbitron font-bold text-xs sm:text-sm uppercase tracking-wider transition-all active:scale-95">
+                        Order iOS Pack
+                    </button>
+                </div>
+
+                <!-- PC Emulator Pack -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 sm:p-7 flex flex-col justify-between border border-amberGold/30 relative overflow-hidden">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-amberGold/20 text-amberGold flex items-center justify-center text-2xl">
+                                <i class="fa-solid fa-desktop"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-amberGold/15 text-amberGold font-rajdhani font-bold text-xs uppercase tracking-wider">
+                                PC EMULATOR
+                            </span>
+                        </div>
+                        <h3 class="font-orbitron font-bold text-xl text-white">PC Emulator Headshot Pack</h3>
+                        <p class="text-xs text-gray-400 mt-1">BlueStacks 5, MSI App Player, SmartGaga & LDPlayer</p>
+
+                        <div class="my-5 pb-5 border-b border-white/10">
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-orbitron font-black text-3xl text-white">LKR 1,800</span>
+                                <span class="text-xs text-gray-400 font-rajdhani uppercase">/ One-Time</span>
+                            </div>
+                        </div>
+
+                        <ul class="space-y-2.5 text-sm text-gray-300 mb-5">
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-amberGold"></i>
+                                <span>Precision X / Y Axis Mouse Sensitivity Matrix</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-amberGold"></i>
+                                <span>Best Tweaks (16450 / 21058) &amp; Mouse DPI Sync</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-amberGold"></i>
+                                <span>Zero-Shake Aim Lock &amp; Fast AWM Keymapping</span>
+                            </li>
+                        </ul>
+
+                        <!-- Bonus Box -->
+                        <div class="p-3.5 rounded-xl bg-amberGold/10 border border-amberGold/30 mb-6">
+                            <div class="font-rajdhani font-extrabold text-xs uppercase tracking-wider text-amberGold flex items-center gap-1.5">
+                                <i class="fa-solid fa-gift"></i> FREE PC BONUS INCLUDED:
+                            </div>
+                            <p class="text-xs text-gray-200 mt-1">
+                                + 240 FPS Emulator Optimizer + Custom Mouse Polling &amp; Regedit-Free Windows Tweaks!
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="selectPackage('PC Emulator Headshot Pack', 'LKR 1,800', '240 FPS Emulator Optimizer + Windows Mouse Tweaks')" class="w-full py-3 rounded-xl bg-amberGold hover:bg-amber-400 text-obsidian font-orbitron font-bold text-xs sm:text-sm uppercase tracking-wider transition-all active:scale-95">
+                        Order PC Pack
+                    </button>
+                </div>
+            </div>
+
+            <!-- Featured Ultimate Combo Banner: PC + Phone (45% OFF) -->
+            <div class="glass-card rounded-3xl p-6 sm:p-10 border-2 border-crimson relative overflow-hidden crimson-glow">
+                <div class="absolute -right-12 -top-12 w-56 h-56 bg-crimson/20 blur-3xl rounded-full pointer-events-none"></div>
+                <div class="absolute -left-12 -bottom-12 w-56 h-56 bg-amberGold/15 blur-3xl rounded-full pointer-events-none"></div>
+
+                <div class="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+                    <div class="space-y-3 max-w-2xl">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="px-3.5 py-1 rounded-full bg-crimson text-white font-orbitron font-black text-xs uppercase tracking-widest animate-pulse">
+                                🔥 45% OFF MEGA COMBO
+                            </span>
+                            <span class="px-3 py-1 rounded-full bg-amberGold/20 border border-amberGold/40 text-amberGold font-rajdhani font-bold text-xs uppercase tracking-wider">
+                                PC + PHONE (ANDROID OR iOS)
+                            </span>
+                        </div>
+
+                        <h3 class="font-orbitron font-black text-2xl sm:text-3xl text-white">
+                            ULTIMATE <span class="text-amberGold">PC + PHONE</span> ALL-IN-ONE BUNDLE
+                        </h3>
+                        <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                            Play on both Mobile and PC Emulator? Unlock the complete <strong class="text-white">PC Emulator Headshot Pack</strong> + your choice of <strong class="text-white">Android or iOS Pro Sensi Pack</strong> together at a massive <strong class="text-crimson">45% Discount</strong>!
+                        </p>
+
+                        <div class="flex flex-wrap gap-3 pt-1 text-xs font-rajdhani font-bold uppercase tracking-wider text-gray-200">
+                            <span class="px-3 py-1.5 rounded-lg bg-surfaceLight border border-white/10">
+                                <i class="fa-solid fa-check text-crimson mr-1"></i> Full PC X/Y + Tweaks
+                            </span>
+                            <span class="px-3 py-1.5 rounded-lg bg-surfaceLight border border-white/10">
+                                <i class="fa-solid fa-check text-crimson mr-1"></i> Full Android / iOS 0–200 Sensi
+                            </span>
+                            <span class="px-3 py-1.5 rounded-lg bg-surfaceLight border border-amberGold/40 text-amberGold">
+                                <i class="fa-solid fa-gift mr-1"></i> ALL 3 PLATFORM BONUSES FREE
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="w-full lg:w-auto bg-obsidian/85 border border-white/15 rounded-2xl p-6 text-center shrink-0">
+                        <div class="text-xs font-rajdhani font-bold uppercase tracking-widest text-gray-400">
+                            Regular Price: <span class="line-through text-red-400">LKR 3,300</span>
+                        </div>
+                        <div class="font-orbitron font-black text-3xl sm:text-4xl text-amberGold mt-1">
+                            LKR 1,815
+                        </div>
+                        <div class="text-[11px] font-rajdhani font-bold uppercase tracking-wider text-emerald-400 mt-0.5 mb-4">
+                            YOU SAVE LKR 1,485 (45% DISCOUNT)
+                        </div>
+                        <button type="button" onclick="selectPackage('PC + Phone Ultimate Combo (45% OFF)', 'LKR 1,815 (Save 45%)', 'All PC + Mobile Bonuses Included')" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-crimson to-crimsonDark hover:brightness-110 text-white font-orbitron font-bold text-xs sm:text-sm uppercase tracking-wider crimson-glow transition-all active:scale-95 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bolt text-amberGold"></i>
+                            <span>Claim 45% Off Combo</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Method Notice Block (Non-Button Card) -->
+            <div class="mt-8 glass-card rounded-2xl p-5 sm:p-6 border border-amberGold/35 bg-surfaceLight/75">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-amberGold/20 text-amberGold flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div>
+                            <div class="font-orbitron font-bold text-sm sm:text-base text-amberGold uppercase tracking-wider">
+                                Payment Method
+                            </div>
+                            <p class="text-xs sm:text-sm text-gray-200 mt-1 leading-relaxed">
+                                Pay via <strong class="text-white">eZ Cash</strong> to <strong class="font-orbitron text-amberGold select-all">0719178481</strong> and upload the payment slip/screenshot to <strong class="text-emerald-400">WhatsApp (0719178481)</strong> to receive your pack.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="font-orbitron font-extrabold text-sm sm:text-base text-white bg-obsidian/90 border border-white/10 px-4 py-2.5 rounded-xl text-center shrink-0">
+                        eZ CASH • <span class="text-amberGold">0719178481</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pro Headshot Mechanics & Tips Section -->
+    <section id="tips" class="py-16 md:py-24 bg-surface/60 border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="font-rajdhani font-bold text-crimson uppercase tracking-[0.2em] text-sm">OG JALINAS ACADEMY</span>
+                <h2 class="font-orbitron font-extrabold text-2xl sm:text-4xl text-white mt-1">
+                    PRO HEADSHOT <span class="text-amberGold">MECHANICS</span>
+                </h2>
+                <p class="text-gray-400 text-sm sm:text-base mt-2">
+                    High sensitivity alone won't lock onto heads—master these four core mechanics used by top Clash Squad players.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Tip 1 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-crimson/20 text-crimson flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-base text-white mb-2">J-Drag & Straight Drag</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        When the enemy stands still or runs straight, use a fast <strong class="text-white">Straight Drag</strong> upward. When they strafe left or right, curve your thumb in a <strong class="text-crimson">J-Shape</strong> toward their shoulder direction.
+                    </p>
+                </div>
+
+                <!-- Tip 2 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-amberGold/20 text-amberGold flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-base text-white mb-2">Fire Button Placement</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        Never place your Fire button too high on the screen. Keep it in the <strong class="text-amberGold">lower-right quadrant</strong> at 40%–46% size so you never run out of screen space mid-drag.
+                    </p>
+                </div>
+
+                <!-- Tip 3 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-shield-virus"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-base text-white mb-2">DPI Safety Guide</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        In Developer Options (<strong class="text-white">Smallest Width</strong>), only increase default DPI by <strong class="text-emerald-400">+100 to +160</strong>. Exceeding 750+ DPI on budget phones can cause system UI resets.
+                    </p>
+                </div>
+
+                <!-- Tip 4 -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-sky-400/20 text-sky-400 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-crosshairs"></i>
+                    </div>
+                    <h3 class="font-orbitron font-bold text-base text-white mb-2">Crosshair Positioning</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed">
+                        Keep your white reticle at <strong class="text-sky-400">chest/neck height</strong> while moving. For close-range M1887 fights, keep the dot slightly below the feet (white crosshair) before flicking up.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community & Socials Section -->
+    <section id="community" class="py-16 md:py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-crimson/5 to-transparent pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="glass-card rounded-3xl p-8 sm:p-12 border border-crimson/30 text-center">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-crimson/20 text-crimson font-rajdhani font-bold text-xs uppercase tracking-widest mb-4">
+                    JOIN THE SQUAD
+                </span>
+                <h2 class="font-orbitron font-black text-2xl sm:text-4xl text-white">
+                    CONNECT WITH <span class="text-crimson">OG JALINAS HS</span>
+                </h2>
+                <p class="text-gray-300 text-sm sm:text-base max-w-xl mx-auto mt-3">
+                    Watch daily handcam headshot montages, latest patch sensitivity updates, and pro gameplay on our official channels.
+                </p>
+
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl mx-auto">
+                    <!-- YouTube -->
+                    <a href="https://www.youtube.com/@JALINA-FF" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-2xl bg-surfaceLight hover:bg-red-600/20 border border-white/10 hover:border-red-500 transition-all flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform">
+                            <i class="fa-brands fa-youtube"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-orbitron font-bold text-base text-white">YouTube Official</div>
+                            <div class="text-xs text-amberGold font-rajdhani font-bold tracking-wider uppercase">@JALINA-FF</div>
+                        </div>
+                    </a>
+
+                    <!-- TikTok -->
+                    <a href="https://www.tiktok.com/@sheronxff?lang=en" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-2xl bg-surfaceLight hover:bg-pink-500/20 border border-white/10 hover:border-pink-400 transition-all flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-zinc-900 border border-white/15 text-white flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-orbitron font-bold text-base text-white">TikTok Official</div>
+                            <div class="text-xs text-crimson font-rajdhani font-bold tracking-wider uppercase">@sheronxff</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-obsidian border-t border-white/10 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-crimson flex items-center justify-center">
+                    <i class="fa-solid fa-crosshairs text-white text-base"></i>
+                </div>
+                <span class="font-orbitron font-bold text-base tracking-wider text-white">
+                    OG JALINAS <span class="text-crimson">HS</span>
+                </span>
+            </div>
+
+            <p class="text-xs text-gray-400 text-center">
+                © 2026 <strong class="text-gray-200">OG Jalinas HS</strong>. All Rights Reserved. Not affiliated with Garena Free Fire. All configurations are 100% legit in-game settings.
+            </p>
+
+            <div class="flex items-center gap-5 text-sm font-rajdhani font-bold uppercase tracking-wider text-gray-400">
+                <a href="https://www.youtube.com/@JALINA-FF" target="_blank" rel="noopener noreferrer" class="hover:text-red-500 transition-colors flex items-center gap-1.5">
+                    <i class="fa-brands fa-youtube"></i> YouTube
+                </a>
+                <a href="https://www.tiktok.com/@sheronxff?lang=en" target="_blank" rel="noopener noreferrer" class="hover:text-crimson transition-colors flex items-center gap-1.5">
+                    <i class="fa-brands fa-tiktok"></i> TikTok
+                </a>
+                <a href="#generator" class="hover:text-amberGold transition-colors">Generator</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // INITIALIZATION & EVENT LISTENERS
+        // ==========================================
+        window.onload = function () {
+            // Initialize Hero Particles & Default HUD
+            initHeroParticles();
+            setHudLayout('2finger');
+
+            // Mobile Menu Toggle
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            document.querySelectorAll('.mobile-link').forEach((link) => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+
+            // Brand -> Model Dropdown & Custom Model Sync
+            const deviceBrandSelect = document.getElementById('deviceBrand');
+            const deviceModelSelect = document.getElementById('deviceModelSelect');
+            const deviceModelCustom = document.getElementById('deviceModelCustom');
+
+            populateDeviceModels(deviceBrandSelect.value);
+
+            deviceBrandSelect.addEventListener('change', () => {
+                populateDeviceModels(deviceBrandSelect.value);
+                deviceModelCustom.value = '';
+            });
+
+            deviceModelSelect.addEventListener('change', () => {
+                if (deviceModelSelect.value && deviceModelSelect.value !== 'custom') {
+                    deviceModelCustom.value = deviceModelSelect.value;
+                }
+            });
+
+            // RAM Selection Buttons
+            document.querySelectorAll('.ram-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.ram-btn').forEach((b) => {
+                        b.classList.remove('active', 'bg-crimson/20', 'border-crimson', 'text-white');
+                        b.classList.add('bg-surfaceLight', 'border-white/10', 'text-gray-300');
+                    });
+                    btn.classList.add('active', 'bg-crimson/20', 'border-crimson', 'text-white');
+                    btn.classList.remove('bg-surfaceLight', 'border-white/10', 'text-gray-300');
+                    selectedRam = parseInt(btn.dataset.ram, 10);
+                    setHudLayout(currentHudMode);
+                    inspectHudButton(inspectedHudKey);
+                });
+            });
+
+            // Playstyle Selection Buttons
+            document.querySelectorAll('.style-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.style-btn').forEach((b) => {
+                        b.classList.remove('active', 'bg-crimson/20', 'border-crimson');
+                        b.classList.add('bg-surfaceLight', 'border-white/10');
+                    });
+                    btn.classList.add('active', 'bg-crimson/20', 'border-crimson');
+                    btn.classList.remove('bg-surfaceLight', 'border-white/10');
+                    selectedStyle = btn.dataset.style;
+                });
+            });
+
+            // Generate Sensitivity Button
+            document.getElementById('generateSensiBtn').addEventListener('click', generateCustomSensi);
+
+            // Live Manual Slider Adjustment
+            document.querySelectorAll('.sensi-slider').forEach((slider) => {
+                slider.addEventListener('input', (e) => {
+                    const key = e.target.dataset.key;
+                    const val = parseInt(e.target.value, 10);
+                    currentSettings[key] = val;
+                    document.getElementById(`val-${key}`).textContent = val;
+                    document.getElementById('activeProfileBadge').textContent = 'MANUAL TUNE';
+                });
+            });
+
+            // Copy Settings to Clipboard
+            document.getElementById('copySensiBtn').addEventListener('click', () => {
+                copySettingsText(currentSettings);
+            });
+
+            // HUD Layout Switcher Tabs
+            document.querySelectorAll('.hud-tab-btn').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.hud-tab-btn').forEach((t) => {
+                        t.classList.remove('active', 'bg-crimson', 'text-white');
+                        t.classList.add('text-gray-300');
+                    });
+                    tab.classList.add('active', 'bg-crimson', 'text-white');
+                    tab.classList.remove('text-gray-300');
+                    setHudLayout(tab.dataset.hud);
+                    inspectHudButton(inspectedHudKey);
+                });
+            });
+
+            // Default Inspector View
+            inspectHudButton('fire');
+        };
+
+        // ==========================================
+        // STATE & PRESETS DATA
+        // ==========================================
+        let selectedRam = 8;
+        let selectedStyle = 'onetap';
+
+        const BRAND_MODELS = {
+            samsung: ['Galaxy A05', 'Galaxy A06', 'Galaxy A15', 'Galaxy A25', 'Galaxy A35', 'Galaxy A55', 'Galaxy M14', 'Galaxy S23', 'Galaxy S24 Ultra'],
+            apple: ['iPhone 11', 'iPhone 12', 'iPhone 13', 'iPhone 14', 'iPhone 14 Pro', 'iPhone 15', 'iPhone 15 Pro', 'iPhone 16', 'iPhone 16 Pro Max', 'iPad Pro'],
+            xiaomi: ['Redmi 12C', 'Redmi 13C', 'Redmi Note 12', 'Redmi Note 13', 'Redmi Note 13 Pro', 'POCO C65', 'POCO X6 Pro', 'POCO F6'],
+            realme: ['Realme C53', 'Realme C55', 'Realme C67', 'Realme Narzo 60', 'Realme 11 Pro', 'Realme 12+', 'Realme GT 6T'],
+            vivo: ['Vivo Y16', 'Vivo Y27', 'Vivo Y36', 'Vivo V29', 'Vivo V30', 'iQOO Z7', 'iQOO Neo 9 Pro'],
+            oppo: ['Oppo A18', 'Oppo A38', 'Oppo A58', 'Oppo A78', 'Oppo Reno 10', 'Oppo Reno 11', 'Oppo Reno 12'],
+            oneplus: ['OnePlus Nord CE 3 Lite', 'OnePlus Nord CE 4', 'OnePlus Nord 4', 'OnePlus 11R', 'OnePlus 12R', 'OnePlus 12'],
+            other: ['ASUS ROG Phone 7', 'ASUS ROG Phone 8', 'Infinix Hot 30', 'Infinix Hot 40 Pro', 'Infinix GT 20 Pro', 'Tecno Spark 20', 'Tecno Camon 30']
+        };
+
+        function populateDeviceModels(brandKey) {
+            const modelSelect = document.getElementById('deviceModelSelect');
+            if (!modelSelect) return;
+            const models = BRAND_MODELS[brandKey] || [];
+            modelSelect.innerHTML = '';
+
+            models.forEach((modelName, idx) => {
+                const opt = document.createElement('option');
+                opt.value = modelName;
+                opt.textContent = modelName;
+                if (idx === 0) opt.selected = true;
+                modelSelect.appendChild(opt);
+            });
+
+            const customOpt = document.createElement('option');
+            customOpt.value = 'custom';
+            customOpt.textContent = 'Other / Type Custom Model Below...';
+            modelSelect.appendChild(customOpt);
+        }
+
+        function getActiveModelName() {
+            const customInput = document.getElementById('deviceModelCustom');
+            const selectInput = document.getElementById('deviceModelSelect');
+            const typed = customInput ? customInput.value.trim() : '';
+            if (typed) return typed;
+            if (selectInput && selectInput.value && selectInput.value !== 'custom') {
+                return selectInput.value;
+            }
+            return 'Standard Model';
+        }
+
+        let currentSettings = {
+            title: 'OG JALINAS CUSTOM CALIBRATION',
+            subtitle: 'Samsung Galaxy • 8GB RAM • One-Tap Headshot',
+            general: 192,
+            redDot: 186,
+            scope2x: 178,
+            scope4x: 168,
+            sniper: 115,
+            freeLook: 160,
+            dpi: '540 DPI',
+            fireBtn: '44%',
+            pointer: 'MAX'
+        };
+
+        const PRO_PRESETS = {
+            tournament: {
+                title: 'OG JALINAS OFFICIAL TOURNAMENT SENSI',
+                subtitle: 'Esports Scrims & Clash Squad Signature Setup',
+                general: 195,
+                redDot: 188,
+                scope2x: 180,
+                scope4x: 172,
+                sniper: 120,
+                freeLook: 165,
+                dpi: '560 DPI',
+                fireBtn: '43%',
+                pointer: 'MAX'
+            },
+            onetap: {
+                title: 'ONE-TAP DESERT EAGLE / WOODPECKER PRESET',
+                subtitle: 'Ultra-Snappy Single-Shot Headshot Calibration',
+                general: 199,
+                redDot: 194,
+                scope2x: 185,
+                scope4x: 176,
+                sniper: 125,
+                freeLook: 170,
+                dpi: '600 DPI',
+                fireBtn: '40%',
+                pointer: 'MAX'
+            },
+            lowend: {
+                title: 'LOW-END DEVICE (2GB–4GB RAM) ZERO-LAG SENSI',
+                subtitle: 'High-Response Touch Boost for 60Hz Screens',
+                general: 200,
+                redDot: 198,
+                scope2x: 192,
+                scope4x: 185,
+                sniper: 132,
+                freeLook: 178,
+                dpi: '480 DPI',
+                fireBtn: '48%',
+                pointer: 'HIGH'
+            },
+            ios: {
+                title: 'IOS / IPAD PRO HIGH-SPEED DRAG PRESET',
+                subtitle: 'Apple ProMotion 120Hz & Gliding Cursor Tuning',
+                general: 182,
+                redDot: 175,
+                scope2x: 168,
+                scope4x: 160,
+                sniper: 110,
+                freeLook: 155,
+                dpi: 'CURSOR 112',
+                fireBtn: '45%',
+                pointer: 'GLIDING'
+            }
+        };
+
+        // ==========================================
+        // SENSITIVITY GENERATOR ENGINE
+        // ==========================================
+        function generateCustomSensi() {
+            const brandSelect = document.getElementById('deviceBrand');
+            const brand = brandSelect.value;
+            const brandLabel = brandSelect.options[brandSelect.selectedIndex].text.split(' (')[0];
+            const modelName = getActiveModelName();
+
+            // Base calibration matrix
+            let general = 188;
+            let redDot = 182;
+            let scope2x = 174;
+            let scope4x = 165;
+            let sniper = 112;
+            let freeLook = 158;
+            let dpiNum = 520;
+            let fireBtnNum = 44;
+            let pointer = 'MAX';
+
+            // RAM adjustment (lower RAM needs higher sensitivity to compensate for touch polling)
+            if (selectedRam <= 3) {
+                general += 11;
+                redDot += 12;
+                scope2x += 12;
+                scope4x += 12;
+                dpiNum -= 40;
+                fireBtnNum += 4;
+            } else if (selectedRam === 4) {
+                general += 7;
+                redDot += 8;
+                scope2x += 8;
+                scope4x += 8;
+                dpiNum -= 20;
+                fireBtnNum += 2;
+            } else if (selectedRam >= 12) {
+                general -= 4;
+                redDot -= 4;
+                scope2x -= 3;
+                scope4x -= 3;
+                dpiNum += 40;
+                fireBtnNum -= 2;
+            }
+
+            // Brand / OS tuning
+            if (brand === 'apple') {
+                general -= 10;
+                redDot -= 9;
+                scope2x -= 8;
+                scope4x -= 8;
+                pointer = 'CURSOR 112';
+            } else if (brand === 'xiaomi' || brand === 'realme') {
+                general += 4;
+                redDot += 4;
+                dpiNum += 30;
+            } else if (brand === 'samsung') {
+                general += 2;
+                redDot += 3;
+                dpiNum += 20;
+            } else if (brand === 'oneplus' || brand === 'vivo') {
+                general -= 2;
+                dpiNum += 40;
+            }
+
+            // Playstyle modifier
+            const styleNames = {
+                onetap: 'One-Tap Headshot',
+                rush: 'Rush / Close Range',
+                allrounder: 'All-Rounder Rank',
+                sniper: 'Sniper / AWM Pro'
+            };
+
+            if (selectedStyle === 'onetap') {
+                general += 5;
+                redDot += 6;
+                fireBtnNum -= 3;
+            } else if (selectedStyle === 'rush') {
+                general += 8;
+                redDot += 4;
+                freeLook += 15;
+                fireBtnNum += 2;
+            } else if (selectedStyle === 'allrounder') {
+                scope2x += 5;
+                scope4x += 6;
+            } else if (selectedStyle === 'sniper') {
+                sniper += 35;
+                scope4x += 4;
+                general -= 4;
+            }
+
+            // Clamp values strictly inside [0, 200]
+            const clamp = (val) => Math.max(0, Math.min(200, Math.round(val)));
+
+            currentSettings = {
+                title: 'OG JALINAS CUSTOM CALIBRATION',
+                subtitle: `${brandLabel} ${modelName} • ${selectedRam}GB RAM • ${styleNames[selectedStyle]}`,
+                general: clamp(general),
+                redDot: clamp(redDot),
+                scope2x: clamp(scope2x),
+                scope4x: clamp(scope4x),
+                sniper: clamp(sniper),
+                freeLook: clamp(freeLook),
+                dpi: brand === 'apple' ? 'CURSOR 112' : `${dpiNum} DPI`,
+                fireBtn: `${Math.max(36, Math.min(55, fireBtnNum))}%`,
+                pointer: pointer
+            };
+
+            updateVisualizerUI(currentSettings, 'GENERATED');
+            showToast('SENSITIVITY GENERATED', `Calibrated for ${brandLabel} ${modelName} (${selectedRam}GB RAM)`);
+        }
+
+        function updateVisualizerUI(settings, badgeText = 'LOADED') {
+            document.getElementById('outputPresetTitle').textContent = settings.title;
+            document.getElementById('outputDeviceSubtitle').textContent = settings.subtitle;
+            document.getElementById('activeProfileBadge').textContent = badgeText;
+
+            const keys = ['general', 'redDot', 'scope2x', 'scope4x', 'sniper', 'freeLook'];
+            keys.forEach((key) => {
+                const valEl = document.getElementById(`val-${key}`);
+                const sliderEl = document.querySelector(`.sensi-slider[data-key="${key}"]`);
+                if (valEl) valEl.textContent = settings[key];
+                if (sliderEl) sliderEl.value = settings[key];
+            });
+
+            document.getElementById('rec-dpi').textContent = settings.dpi;
+            document.getElementById('rec-fireBtn').textContent = settings.fireBtn;
+            document.getElementById('rec-pointer').textContent = settings.pointer;
+        }
+
+        function applyPreset(presetKey) {
+            const preset = PRO_PRESETS[presetKey];
+            if (!preset) return;
+            currentSettings = { ...preset };
+            updateVisualizerUI(currentSettings, 'PRO PRESET');
+
+            // Smooth scroll to generator visualizer
+            document.getElementById('generator').scrollIntoView({ behavior: 'smooth' });
+            showToast('PRESET LOADED', `${preset.title} applied to visualizer.`);
+        }
+
+        function copyPresetDirectly(presetKey) {
+            const preset = PRO_PRESETS[presetKey];
+            if (!preset) return;
+            copySettingsText(preset);
+        }
+
+        function copySettingsText(settings) {
+            const formattedText = [
+                `🔥 OG JALINAS HS — FREE FIRE SENSITIVITY 🔥`,
+                `Setup: ${settings.title}`,
+                `Profile: ${settings.subtitle}`,
+                `-----------------------------`,
+                `• General: ${settings.general}`,
+                `• Red Dot: ${settings.redDot}`,
+                `• 2x Scope: ${settings.scope2x}`,
+                `• 4x Scope: ${settings.scope4x}`,
+                `• Sniper Scope: ${settings.sniper}`,
+                `• Free Look: ${settings.freeLook}`,
+                `-----------------------------`,
+                `• Fire Button Size: ${settings.fireBtn}`,
+                `• Recommended DPI: ${settings.dpi}`,
+                `• Touch Response: ${settings.pointer}`,
+                `Generated at OG Jalinas HS Headshot Labs`
+            ].join('\n');
+
+            try {
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = formattedText;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.opacity = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.focus();
+                tempTextarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempTextarea);
+                showToast('SETTINGS COPIED', 'Sensitivity & hardware config copied to clipboard!');
+            } catch (err) {
+                showToast('COPY FAILED', 'Unable to copy automatically in this browser.');
+            }
+        }
+
+        // ==========================================
+        // INTERACTIVE CUSTOM HUD LAB
+        // ==========================================
+        let currentHudMode = '2finger';
+        let inspectedHudKey = 'fire';
+
+        const RAM_HUD_PROFILES = {
+            2:  { multiplier: 1.24, label: '2GB LARGE HUD',    desc: '2GB (1.24x Larger Buttons for Easy Tap)' },
+            3:  { multiplier: 1.16, label: '3GB XL HUD',       desc: '3GB (1.16x Enlarged Buttons)' },
+            4:  { multiplier: 1.10, label: '4GB PLUS HUD',     desc: '4GB (1.10x Boosted Button Size)' },
+            6:  { multiplier: 1.04, label: '6GB MED-PRO HUD',  desc: '6GB (1.04x Slightly Larger Buttons)' },
+            8:  { multiplier: 1.00, label: '8GB HUD SCALE',    desc: '8GB (1.00x Balanced Pro Size)' },
+            12: { multiplier: 0.94, label: '12GB+ COMPACT HUD', desc: '12GB+ (0.94x Compact Precision Size)' }
+        };
+
+        // Each HUD mode and each button has its own tailored size & non-overlapping position
+        const HUD_LAYOUTS = {
+            '2finger': {
+                badge: '2-FINGER THUMB LAYOUT',
+                title: 'Classic High-Speed Drag',
+                desc: 'Spaced cleanly for 2-thumb play with zero button overlap. Includes Second Skill, Scope, Armor repair by the health bar, Bomb use, Revive, and Joystick.',
+                fireSizeLabel: '44%',
+                minimap: { left: '3%', top: '4%', w: 80, h: 80, basePercent: 84 },
+                gunslot: { left: '72%', top: '4%', w: 158, h: 74, basePercent: 100 },
+                buttons: {
+                    joystick: { x: 13, y: 78, size: 58, basePercent: 50 },
+                    backpack: { x: 6,  y: 57, size: 33, basePercent: 32 },
+                    medkit:   { x: 16, y: 58, size: 38, basePercent: 37 },
+                    armor:    { x: 34, y: 86, size: 37, basePercent: 38 },
+                    skill:    { x: 59, y: 80, size: 42, basePercent: 45 },
+                    skill2:   { x: 51, y: 80, size: 36, basePercent: 37 },
+                    bomb:     { x: 60, y: 58, size: 39, basePercent: 40 },
+                    revive:   { x: 26, y: 60, size: 35, basePercent: 35 },
+                    leftfire: { x: 10, y: 36, size: 44, basePercent: 50 },
+                    fire:     { x: 86, y: 76, size: 62, basePercent: 44 },
+                    jump:     { x: 92, y: 54, size: 42, basePercent: 44 },
+                    crouch:   { x: 73, y: 83, size: 42, basePercent: 44 },
+                    prone:    { x: 93, y: 37, size: 32, basePercent: 30 },
+                    gloo:     { x: 71, y: 61, size: 46, basePercent: 50 },
+                    scope:    { x: 92, y: 21, size: 40, basePercent: 42 },
+                    reload:   { x: 81, y: 24, size: 35, basePercent: 36 },
+                    sprint:   { x: 23, y: 40, size: 37, basePercent: 39 }
+                }
+            },
+            '3finger': {
+                badge: '3-FINGER CLAW LAYOUT',
+                title: 'Left-Index Sit-Up Gloo & Jump',
+                desc: 'Cleanly separated 3-finger claw layout with zero overlap across Left-Fire, Jump, Scope, Second Skill, Armor repair by the health bar, Bomb, Revive, and Joystick.',
+                fireSizeLabel: '42%',
+                minimap: { left: '22%', top: '4%', w: 74, h: 74, basePercent: 78 },
+                gunslot: { left: '71%', top: '4%', w: 162, h: 74, basePercent: 102 },
+                buttons: {
+                    joystick: { x: 13, y: 79, size: 54, basePercent: 46 },
+                    backpack: { x: 6,  y: 60, size: 31, basePercent: 30 },
+                    medkit:   { x: 15, y: 60, size: 36, basePercent: 36 },
+                    armor:    { x: 34, y: 86, size: 36, basePercent: 37 },
+                    skill:    { x: 59, y: 81, size: 41, basePercent: 44 },
+                    skill2:   { x: 51, y: 81, size: 35, basePercent: 36 },
+                    bomb:     { x: 61, y: 60, size: 38, basePercent: 39 },
+                    revive:   { x: 25, y: 62, size: 34, basePercent: 34 },
+                    leftfire: { x: 8,  y: 17, size: 52, basePercent: 58 },
+                    fire:     { x: 86, y: 76, size: 58, basePercent: 42 },
+                    jump:     { x: 16, y: 31, size: 49, basePercent: 52 },
+                    crouch:   { x: 73, y: 83, size: 45, basePercent: 48 },
+                    prone:    { x: 93, y: 44, size: 31, basePercent: 29 },
+                    gloo:     { x: 73, y: 62, size: 50, basePercent: 54 },
+                    scope:    { x: 92, y: 25, size: 43, basePercent: 45 },
+                    reload:   { x: 81, y: 26, size: 34, basePercent: 35 },
+                    sprint:   { x: 25, y: 45, size: 36, basePercent: 38 }
+                }
+            },
+            '4finger': {
+                badge: '4-FINGER PRO CLAW LAYOUT',
+                title: 'Tournament Reflex & Quick-Scope',
+                desc: 'High-speed 4-finger claw setup with distinct sizes per button, Second Skill, Scope, Armor repair near the health bar, Bomb, Revive, and Joystick.',
+                fireSizeLabel: '40%',
+                minimap: { left: '23%', top: '4%', w: 72, h: 72, basePercent: 76 },
+                gunslot: { left: '50%', top: '4%', w: 166, h: 74, basePercent: 104 },
+                buttons: {
+                    joystick: { x: 13, y: 79, size: 50, basePercent: 42 },
+                    backpack: { x: 6,  y: 60, size: 30, basePercent: 29 },
+                    medkit:   { x: 15, y: 60, size: 35, basePercent: 35 },
+                    armor:    { x: 34, y: 86, size: 35, basePercent: 36 },
+                    skill:    { x: 59, y: 81, size: 40, basePercent: 43 },
+                    skill2:   { x: 51, y: 81, size: 34, basePercent: 35 },
+                    bomb:     { x: 61, y: 60, size: 37, basePercent: 38 },
+                    revive:   { x: 25, y: 62, size: 33, basePercent: 33 },
+                    leftfire: { x: 8,  y: 17, size: 54, basePercent: 60 },
+                    fire:     { x: 86, y: 76, size: 54, basePercent: 40 },
+                    jump:     { x: 16, y: 29, size: 50, basePercent: 54 },
+                    crouch:   { x: 73, y: 83, size: 45, basePercent: 47 },
+                    prone:    { x: 93, y: 55, size: 30, basePercent: 28 },
+                    gloo:     { x: 73, y: 62, size: 51, basePercent: 56 },
+                    scope:    { x: 92, y: 19, size: 50, basePercent: 52 },
+                    reload:   { x: 81, y: 27, size: 36, basePercent: 38 },
+                    sprint:   { x: 25, y: 45, size: 35, basePercent: 37 }
+                }
+            }
+        };
+
+        const HUD_BUTTON_INFO = {
+            minimap: {
+                name: 'Square Tactical Minimap',
+                size: '85%',
+                opacity: '80%',
+                tip: 'Square minimap prevents edge clipping and reveals enemy footsteps & safe zone borders clearly.'
+            },
+            gunslot: {
+                name: 'Weapon Slot Rack (1 / 2 / Melee)',
+                size: '100%',
+                opacity: '75%',
+                tip: 'Make your own HUD layout for your fingers and build your own custom HUD that fits your gameplay.'
+            },
+            joystick: {
+                name: 'Joystick Movement Control',
+                size: '45%',
+                opacity: '25%',
+                tip: 'Keep joystick compact enough for smooth strafing while leaving plenty of room for nearby buttons.'
+            },
+            backpack: {
+                name: 'Backpack Inventory Button',
+                size: '40%',
+                opacity: '40%',
+                tip: 'Positioned just above the joystick for fast looting without blocking your left-thumb strafe.'
+            },
+            medkit: {
+                name: 'Quick Medkit / Inhaler Button',
+                size: '42%',
+                opacity: '45%',
+                tip: 'Allows instant healing behind Gloo Walls without taking your right thumb off the camera.'
+            },
+            armor: {
+                name: 'Repair Armor (By Health Bar)',
+                size: '38%',
+                opacity: '55%',
+                tip: 'Placed right along the health & armor bar so you can repair vest/helmet durability rapidly during fights.'
+            },
+            skill: {
+                name: 'Primary Skill (SKILL 1)',
+                size: '46%',
+                opacity: '60%',
+                tip: 'Trigger active speed/shield skill right before pushing or escaping.'
+            },
+            skill2: {
+                name: 'Second Skill Slot (SKILL 2)',
+                size: '38%',
+                opacity: '50%',
+                tip: 'Quick-access slot for secondary character/companion ability triggers.'
+            },
+            bomb: {
+                name: 'Bomb / Grenade Use Button',
+                size: '40%',
+                opacity: '50%',
+                tip: 'Fast throw access for frag grenades or flashbangs to flush enemies out of cover.'
+            },
+            revive: {
+                name: 'Revive Teammate Button',
+                size: '36%',
+                opacity: '50%',
+                tip: 'Easy-to-reach squad revive control when rescuing downed teammates in Clash Squad or BR.'
+            },
+            leftfire: {
+                name: 'Left Fire Button (Always On)',
+                size: '52%',
+                opacity: '45%',
+                tip: 'Essential for placing instant Sit-Up Gloo Walls while dragging your camera with the right thumb.'
+            },
+            fire: {
+                name: 'Right Main Drag Fire Button',
+                size: '43%',
+                opacity: '35%',
+                tip: 'Place in the bottom-right quadrant so your thumb has 3cm of upward travel room for red numbers.'
+            },
+            jump: {
+                name: 'Jump / Parkour Button',
+                size: '48%',
+                opacity: '45%',
+                tip: 'In 3/4-Finger Claw, move Jump to the top-left index finger for effortless jump-shots.'
+            },
+            crouch: {
+                name: 'Crouch / Sit-Up Button',
+                size: '48%',
+                opacity: '45%',
+                tip: 'Tap right after a shotgun flick to drop low and deploy a 360° Gloo Wall.'
+            },
+            prone: {
+                name: 'Prone / Drop-Shot Button',
+                size: '38%',
+                opacity: '35%',
+                tip: 'Tucked safely along the right border to prevent accidental prone presses during close fights.'
+            },
+            gloo: {
+                name: 'Gloo Wall Smart Slot',
+                size: '52%',
+                opacity: '55%',
+                tip: 'Paired with Smart Throw enabled for sub-0.2s defensive wall placement.'
+            },
+            scope: {
+                name: 'Scope / ADS Zoom Button',
+                size: '48%',
+                opacity: '45%',
+                tip: 'Toggle scope quickly for mid-range tracking and sniper shots without overlapping nearby icons.'
+            },
+            reload: {
+                name: 'Quick Weapon Reload',
+                size: '40%',
+                opacity: '40%',
+                tip: 'Positioned near the weapon rack for natural muscle memory reloads.'
+            },
+            sprint: {
+                name: 'Auto-Sprint Lock Button',
+                size: '44%',
+                opacity: '50%',
+                tip: 'Tap immediately after firing a One-Tap shot to reset weapon recoil and evade counter-fire.'
+            }
+        };
+
+        function setHudLayout(mode) {
+            currentHudMode = mode;
+            const layout = HUD_LAYOUTS[mode];
+            if (!layout) return;
+
+            const ramProfile = RAM_HUD_PROFILES[selectedRam] || RAM_HUD_PROFILES[8];
+            const scale = ramProfile.multiplier;
+
+            const hudRamBadge = document.getElementById('hudRamBadge');
+            if (hudRamBadge) hudRamBadge.textContent = ramProfile.label;
+
+            const hudRamScaleText = document.getElementById('hudRamScaleText');
+            if (hudRamScaleText) hudRamScaleText.textContent = ramProfile.desc;
+
+            document.getElementById('hudBadge').textContent = layout.badge;
+            document.getElementById('hudTitle').textContent = layout.title;
+            document.getElementById('hudDesc').textContent = layout.desc;
+
+            const scaledFirePct = Math.max(32, Math.min(68, Math.round(parseInt(layout.fireSizeLabel, 10) * scale)));
+            document.getElementById('hudFireBadge').textContent = `${scaledFirePct}%`;
+
+            // Update Square Minimap (scaled by RAM)
+            const minimapEl = document.getElementById('hudBtn-minimap');
+            if (minimapEl) {
+                const mapW = Math.round(layout.minimap.w * scale);
+                const mapH = Math.round(layout.minimap.h * scale);
+                minimapEl.style.left = layout.minimap.left;
+                minimapEl.style.top = layout.minimap.top;
+                minimapEl.style.width = `${mapW}px`;
+                minimapEl.style.height = `${mapH}px`;
+            }
+
+            // Update Gun Slot Rack (scaled by RAM)
+            const gunslotEl = document.getElementById('hudBtn-gunslot');
+            if (gunslotEl) {
+                const gunW = Math.round(layout.gunslot.w * scale);
+                const gunH = Math.round(layout.gunslot.h * scale);
+                gunslotEl.style.left = layout.gunslot.left;
+                gunslotEl.style.top = layout.gunslot.top;
+                gunslotEl.style.width = `${gunW}px`;
+                gunslotEl.style.height = `${gunH}px`;
+            }
+
+            // Update Individual Circular Action Buttons (each with its own base size & RAM scaling)
+            Object.entries(layout.buttons).forEach(([btnKey, coords]) => {
+                const el = document.getElementById(`hudBtn-${btnKey}`);
+                if (!el) return;
+                const finalSize = Math.round(coords.size * scale);
+                el.style.left = `${coords.x}%`;
+                el.style.top = `${coords.y}%`;
+                el.style.width = `${finalSize}px`;
+                el.style.height = `${finalSize}px`;
+                el.style.transform = 'translate(-50%, -50%)';
+            });
+        }
+
+        function inspectHudButton(btnKey) {
+            inspectedHudKey = btnKey;
+            const info = HUD_BUTTON_INFO[btnKey];
+            const layout = HUD_LAYOUTS[currentHudMode];
+            if (!info || !layout) return;
+
+            const ramProfile = RAM_HUD_PROFILES[selectedRam] || RAM_HUD_PROFILES[8];
+            const scale = ramProfile.multiplier;
+
+            document.getElementById('inspectorName').textContent = info.name;
+            document.getElementById('inspectorOpacity').textContent = info.opacity;
+            document.getElementById('inspectorTip').textContent = info.tip;
+
+            if (btnKey === 'minimap') {
+                const scaledPct = Math.round(layout.minimap.basePercent * scale);
+                document.getElementById('inspectorSize').textContent = `${scaledPct}%`;
+                document.getElementById('inspectorPos').textContent =
+                    `${parseInt(layout.minimap.left, 10)}/${parseInt(layout.minimap.top, 10)}`;
+            } else if (btnKey === 'gunslot') {
+                const scaledPct = Math.round(layout.gunslot.basePercent * scale);
+                document.getElementById('inspectorSize').textContent = `${scaledPct}%`;
+                document.getElementById('inspectorPos').textContent =
+                    `${parseInt(layout.gunslot.left, 10)}/${parseInt(layout.gunslot.top, 10)}`;
+            } else if (layout.buttons[btnKey]) {
+                const c = layout.buttons[btnKey];
+                const scaledPct = Math.round(c.basePercent * scale);
+                document.getElementById('inspectorSize').textContent = `${scaledPct}%`;
+                document.getElementById('inspectorPos').textContent = `${c.x}/${c.y}`;
+            }
+        }
+
+        // ==========================================
+        // TOAST NOTIFICATION HELPER
+        // ==========================================
+        let toastTimeout = null;
+        function showToast(title, message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // ==========================================
+        // VIP PACKAGE ORDER / INQUIRY HELPER
+        // ==========================================
+        function selectPackage(packageName, price, bonusText) {
+            const orderText = [
+                `🔥 OG JALINAS HS — VIP PACKAGE ORDER 🔥`,
+                `• Package: ${packageName}`,
+                `• Price: ${price}`,
+                `• Free Bonus: ${bonusText}`,
+                `• My Device / Emulator: [Enter Your Device Here]`,
+                `Ready to unlock pure red numbers!`
+            ].join('\n');
+
+            try {
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = orderText;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.opacity = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.focus();
+                tempTextarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempTextarea);
+            } catch (err) {
+                // Fallback handled via toast
+            }
+
+            showToast('PACKAGE DETAILS COPIED', `${packageName} (${price}) copied! DM on TikTok (@sheronxff) or YouTube.`);
+            const communitySection = document.getElementById('community');
+            if (communitySection) {
+                communitySection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // ==========================================
+        // HERO PARTICLE CANVAS ANIMATION
+        // ==========================================
+        function initHeroParticles() {
+            const canvas = document.getElementById('heroParticles');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resizeCanvas() {
+                const parent = canvas.parentElement;
+                canvas.width = parent.clientWidth;
+                canvas.height = parent.clientHeight;
+            }
+
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const particleCount = Math.min(45, Math.floor(window.innerWidth / 28));
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2 + 0.8,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: -(Math.random() * 0.55 + 0.2),
+                    color: Math.random() > 0.35 ? 'rgba(255, 30, 66, 0.55)' : 'rgba(255, 184, 0, 0.45)'
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.y < -10) {
+                        p.y = canvas.height + 10;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    if (p.x < -10) p.x = canvas.width + 10;
+                    if (p.x > canvas.width + 10) p.x = -10;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+    </script>
+</body>
+</html>
